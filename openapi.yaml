@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: AI Notes Management API
+  description: REST API for notes CRUD, semantic search, and AI summaries.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api
+    description: Local development
+paths:
+  /notes:
+    get:
+      summary: List notes (paginated)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+      responses:
+        '200':
+          description: Paginated notes list
+    post:
+      summary: Create a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteInput'
+      responses:
+        '201':
+          description: Note created
+        '422':
+          description: Validation error
+  /notes/{id}:
+    get:
+      summary: Get a single note
+      parameters:
+        - $ref: '#/components/parameters/NoteId'
+      responses:
+        '200':
+          description: Note details
+        '404':
+          description: Not found
+    put:
+      summary: Update a note
+      parameters:
+        - $ref: '#/components/parameters/NoteId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteInput'
+      responses:
+        '200':
+          description: Note updated
+    delete:
+      summary: Delete a note
+      parameters:
+        - $ref: '#/components/parameters/NoteId'
+      responses:
+        '200':
+          description: Note deleted
+  /notes/search:
+    get:
+      summary: Semantic search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            maximum: 50
+      responses:
+        '200':
+          description: Ranked search results
+  /notes/{id}/summary:
+    post:
+      summary: Generate AI summary for a note
+      parameters:
+        - $ref: '#/components/parameters/NoteId'
+      responses:
+        '200':
+          description: Summary generated
+components:
+  parameters:
+    NoteId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  schemas:
+    NoteInput:
+      type: object
+      required:
+        - title
+        - content
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        content:
+          type: string
+          maxLength: 50000
